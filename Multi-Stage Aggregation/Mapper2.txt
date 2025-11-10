@@ -1,0 +1,21 @@
+cat << EOF > rate_mapper_2.py
+#!/usr/bin/python
+import sys
+
+for line in sys.stdin:
+    try:
+        country, counts = line.strip().split('\t')
+        cases, deaths = counts.split(',')
+        
+        cases = float(cases)
+        deaths = float(deaths)
+        
+        rate = 0.0
+        if cases > 0:
+            rate = (deaths / cases) * 100
+            
+        print "%s\t%f" % (country, rate)
+        
+    except:
+        continue
+EOF

@@ -1,0 +1,313 @@
+time hadoop jar /usr/local/hadoop-2.7.2/share/hadoop/tools/lib/hadoop-streaming-2.7.2.jar \
+>     -mapper country_cases_mapper.py \
+>     -reducer country_cases_reducer.py \
+>     -input /input/ecdc_data.jsonl \
+>     -output /output_country_cases \
+>     -file country_cases_mapper.py \
+>     -file country_cases_reducer.py
+25/11/10 00:25:38 WARN streaming.StreamJob: -file option is deprecated, please use generic option -files instead.
+packageJobJar: [country_cases_mapper.py, country_cases_reducer.py, /tmp/hadoop-unjar1449252157546348797/] [] /tmp/streamjob4808552805606274962.jar tmpDir=null
+25/11/10 00:25:40 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:25:40 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:25:40 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:25:40 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:25:41 INFO mapred.FileInputFormat: Total input paths to process : 1
+25/11/10 00:25:41 INFO mapreduce.JobSubmitter: number of splits:2
+25/11/10 00:25:42 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1762731689969_0003
+25/11/10 00:25:42 INFO impl.YarnClientImpl: Submitted application application_1762731689969_0003
+25/11/10 00:25:42 INFO mapreduce.Job: The url to track the job: http://9fcdc04a709a:8088/proxy/application_1762731689969_0003/
+25/11/10 00:25:42 INFO mapreduce.Job: Running job: job_1762731689969_0003
+25/11/10 00:25:49 INFO mapreduce.Job: Job job_1762731689969_0003 running in uber mode : false
+25/11/10 00:25:49 INFO mapreduce.Job:  map 0% reduce 0%
+25/11/10 00:25:58 INFO mapreduce.Job:  map 100% reduce 0%
+25/11/10 00:26:03 INFO mapreduce.Job:  map 100% reduce 100%
+25/11/10 00:26:04 INFO mapreduce.Job: Job job_1762731689969_0003 completed successfully
+25/11/10 00:26:05 INFO mapreduce.Job: Counters: 49
+        File System Counters
+                FILE: Number of bytes read=938001
+                FILE: Number of bytes written=2240141
+                FILE: Number of read operations=0
+                FILE: Number of large read operations=0
+                FILE: Number of write operations=0
+                HDFS: Number of bytes read=17685551
+                HDFS: Number of bytes written=3447
+                HDFS: Number of read operations=9
+                HDFS: Number of large read operations=0
+                HDFS: Number of write operations=2
+        Job Counters
+                Launched map tasks=2
+                Launched reduce tasks=1
+                Data-local map tasks=2
+                Total time spent by all maps in occupied slots (ms)=12590
+                Total time spent by all reduces in occupied slots (ms)=2809
+                Total time spent by all map tasks (ms)=12590
+                Total time spent by all reduce tasks (ms)=2809
+                Total vcore-milliseconds taken by all map tasks=12590
+                Total vcore-milliseconds taken by all reduce tasks=2809
+                Total megabyte-milliseconds taken by all map tasks=12892160
+                Total megabyte-milliseconds taken by all reduce tasks=2876416
+        Map-Reduce Framework
+                Map input records=61900
+                Map output records=61634
+                Map output bytes=814727
+                Map output materialized bytes=938007
+                Input split bytes=196
+                Combine input records=0
+                Combine output records=0
+                Reduce input groups=213
+                Reduce shuffle bytes=938007
+                Reduce input records=61634
+                Reduce output records=213
+                Spilled Records=123268
+                Shuffled Maps =2
+                Failed Shuffles=0
+                Merged Map outputs=2
+                GC time elapsed (ms)=209
+                CPU time spent (ms)=7800
+                Physical memory (bytes) snapshot=668708864
+                Virtual memory (bytes) snapshot=5945298944
+                Total committed heap usage (bytes)=498073600
+        Shuffle Errors
+                BAD_ID=0
+                CONNECTION=0
+                IO_ERROR=0
+                WRONG_LENGTH=0
+                WRONG_MAP=0
+                WRONG_REDUCE=0
+        File Input Format Counters
+                Bytes Read=17685355
+        File Output Format Counters
+                Bytes Written=3447
+25/11/10 00:26:05 INFO streaming.StreamJob: Output directory: /output_country_cases
+
+real    0m27.380s
+user    0m7.868s
+sys     0m1.680s
+
+~~~~~
+
+hdfs dfs -cat /output_country_cases/part-00000 | head -n 10
+Afghanistan     49273
+Albania 48530
+Algeria 92102
+Andorra 7338
+Angola  16188
+Anguilla        10
+Antigua_and_Barbuda     148
+Argentina       1498160
+Armenia 148682
+Aruba   5049
+root@9fcdc04a709a:/# hdfs dfs -cat /output_country_cases/part-00000
+Afghanistan     49273
+Albania 48530
+Algeria 92102
+Andorra 7338
+Angola  16188
+Anguilla        10
+Antigua_and_Barbuda     148
+Argentina       1498160
+Armenia 148682
+Aruba   5049
+Australia       28031
+Austria 320036
+Azerbaijan      175874
+Bahamas 7674
+Bahrain 89143
+Bangladesh      490533
+Barbados        292
+Belarus 160295
+Belgium 608001
+Belize  9295
+Benin   3090
+Bermuda 431
+Bhutan  438
+Bolivia 147150
+Bonaire, Saint Eustatius and Saba       173
+Bosnia_and_Herzegovina  101117
+Botswana        12501
+Brazil  6901952
+British_Virgin_Islands  76
+Brunei_Darussalam       152
+Bulgaria        179449
+Burkina_Faso    4030
+Burundi 729
+Cambodia        359
+Cameroon        25143
+Canada  460743
+Cape_Verde      11357
+Cases_on_an_international_conveyance_Japan      696
+Cayman_Islands  298
+Central_African_Republic        4936
+Chad    1770
+Chile   571919
+China   92021
+Colombia        1425774
+Comoros 628
+Congo   6049
+Costa_Rica      150947
+Cote_dIvoire    21680
+Croatia 175886
+Cuba    9423
+Cyprus  15101
+Czechia 581079
+Democratic_Republic_of_the_Congo        14512
+Denmark 109758
+Djibouti        5728
+Dominica        87
+Dominican_Republic      154692
+Ecuador 202110
+Egypt   121575
+El_Salvador     41880
+Equatorial_Guinea       5185
+Eritrea 711
+Estonia 18055
+Eswatini        6768
+Ethiopia        116769
+Falkland_Islands_(Malvinas)     19
+Faroe_Islands   528
+Fiji    46
+Finland 30810
+France  2376852
+French_Polynesia        15618
+Gabon   9330
+Gambia  3782
+Georgia 191063
+Germany 1337078
+Ghana   53014
+Gibraltar       1075
+Greece  124534
+Greenland       19
+Grenada 69
+Guam    7106
+Guatemala       129282
+Guernsey        289
+Guinea  13420
+Guinea_Bissau   2444
+Guyana  5920
+Haiti   9565
+Holy_See        26
+Honduras        114359
+Hungary 283870
+Iceland 5557
+India   9884100
+Indonesia       617820
+Iran    1108269
+Iraq    574634
+Ireland 76185
+Isle_of_Man     370
+Israel  357859
+Italy   1843712
+Jamaica 11710
+Japan   179653
+Jersey  1779
+Jordan  259614
+Kazakhstan      186277
+Kenya   91892
+Kosovo  46580
+Kuwait  146218
+Kyrgyzstan      77674
+Laos    41
+Latvia  25675
+Lebanon 146520
+Lesotho 2250
+Liberia 1676
+Libya   90779
+Liechtenstein   1514
+Lithuania       95021
+Luxembourg      41272
+Madagascar      17638
+Malawi  6066
+Malaysia        83475
+Maldives        13368
+Mali    5814
+Malta   11101
+Marshall_Islands        4
+Mauritania      10780
+Mauritius       515
+Mexico  1250044
+Moldova 126518
+Monaco  668
+Mongolia        912
+Montenegro      41426
+Montserrat      13
+Morocco 399609
+Mozambique      16954
+Myanmar 108342
+Namibia 16536
+Nepal   248423
+Netherlands     612746
+New_Caledonia   36
+New_Zealand     1740
+Nicaragua       5887
+Niger   2258
+Nigeria 73175
+North_Macedonia 73638
+Northern_Mariana_Islands        113
+Norway  40022
+Oman    126240
+Pakistan        440787
+Palestine       124657
+Panama  193007
+Papua_New_Guinea        725
+Paraguay        93582
+Peru    984973
+Philippines     449400
+Poland  1135676
+Portugal        348744
+Puerto_Rico     107158
+Qatar   140961
+Romania 556335
+Russia  2653928
+Rwanda  6659
+Saint_Kitts_and_Nevis   27
+Saint_Lucia     275
+Saint_Vincent_and_the_Grenadines        98
+San_Marino      1947
+Sao_Tome_and_Principe   1009
+Saudi_Arabia    359888
+Senegal 17075
+Serbia  266432
+Seychelles      187
+Sierra_Leone    2440
+Singapore       58320
+Sint_Maarten    1232
+Slovakia        132984
+Slovenia        96314
+Solomon_Islands 17
+Somalia 4579
+South_Africa    860964
+South_Korea     43484
+South_Sudan     3206
+Spain   1730575
+Sri_Lanka       32790
+Sudan   21386
+Suriname        5353
+Sweden  320098
+Switzerland     372329
+Syria   9166
+Taiwan  740
+Tajikistan      12704
+Thailand        4237
+Timor_Leste     31
+Togo    3251
+Trinidad_and_Tobago     6879
+Tunisia 111361
+Turkey  995471
+Turks_and_Caicos_islands        769
+Uganda  27532
+Ukraine 900666
+United_Arab_Emirates    184949
+United_Kingdom  1849403
+United_Republic_of_Tanzania     509
+United_States_Virgin_Islands    1807
+United_States_of_America        16256754
+Uruguay 9708
+Uzbekistan      75094
+Vanuatu 1
+Venezuela       107177
+Vietnam 1397
+Wallis_and_Futuna       3
+Western_Sahara  766
+Yemen   2083
+Zambia  18274
+Zimbabwe        11246

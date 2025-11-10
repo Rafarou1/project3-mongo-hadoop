@@ -1,0 +1,173 @@
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: null,
+...       total_cases: { $sum: "$cases" },
+...       total_deaths: { $sum: "$deaths" }
+...     }
+...   }
+... ]).explain("executionStats")
+{
+  explainVersion: '2',
+  queryPlanner: {
+    namespace: 'covid_db.daily_stats',
+    parsedQuery: {},
+    indexFilterSet: false,
+    queryHash: '7FAE348D',
+    planCacheShapeHash: '7FAE348D',
+    planCacheKey: '97757279',
+    optimizationTimeMillis: 22,
+    optimizedPipeline: true,
+    maxIndexedOrSolutionsReached: false,
+    maxIndexedAndSolutionsReached: false,
+    maxScansToExplodeReached: false,
+    prunedSimilarIndexes: false,
+    winningPlan: {
+      isCached: false,
+      queryPlan: {
+        stage: 'GROUP',
+        planNodeId: 3,
+        inputStage: {
+          stage: 'COLLSCAN',
+          planNodeId: 1,
+          filter: {},
+          direction: 'forward'
+        }
+      },
+      slotBasedPlan: {
+        slots: '$$RESULT=s12 env: {  }',
+        stages: '[3] project [s12 = newBsonObj("_id", s9, "total_cases", s10, "total_deaths", s11)] \n' +
+          '[3] project [s9 = null, s10 = doubleDoubleSumFinalize(s7), s11 = doubleDoubleSumFinalize(s8)] \n' +
+          '[3] group [] [s7 = aggDoubleDoubleSum(s1), s8 = aggDoubleDoubleSum(s2)] spillSlots[s5, s6] mergingExprs[aggMergeDoubleDoubleSums(s5), aggMergeDoubleDoubleSums(s6)] \n' +
+          '[1] scan s3 s4 none none none none none none lowPriority [s1 = cases, s2 = deaths] @"560f4e4f-7697-4056-a75b-a6ba444c7e52" true false '
+      }
+    },
+    rejectedPlans: []
+  },
+  executionStats: {
+    executionSuccess: true,
+    nReturned: 1,
+    executionTimeMillis: 295,
+    totalKeysExamined: 0,
+    totalDocsExamined: 61900,
+    executionStages: {
+      stage: 'project',
+      planNodeId: 3,
+      nReturned: 1,
+      executionTimeMillisEstimate: 260,
+      opens: 1,
+      closes: 1,
+      saveState: 14,
+      restoreState: 14,
+      isEOF: 1,
+      projections: {
+        '12': 'newBsonObj("_id", s9, "total_cases", s10, "total_deaths", s11) '
+      },
+      inputStage: {
+        stage: 'project',
+        planNodeId: 3,
+        nReturned: 1,
+        executionTimeMillisEstimate: 260,
+        opens: 1,
+        closes: 1,
+        saveState: 14,
+        restoreState: 14,
+        isEOF: 1,
+        projections: {
+          '9': 'null ',
+          '10': 'doubleDoubleSumFinalize(s7) ',
+          '11': 'doubleDoubleSumFinalize(s8) '
+        },
+        inputStage: {
+          stage: 'group',
+          planNodeId: 3,
+          nReturned: 1,
+          executionTimeMillisEstimate: 260,
+          opens: 1,
+          closes: 1,
+          saveState: 14,
+          restoreState: 14,
+          isEOF: 1,
+          groupBySlots: [],
+          expressions: {
+            '7': 'aggDoubleDoubleSum(s1) ',
+            '8': 'aggDoubleDoubleSum(s2) ',
+            initExprs: { '7': null, '8': null }
+          },
+          mergingExprs: {
+            '5': 'aggMergeDoubleDoubleSums(s5) ',
+            '6': 'aggMergeDoubleDoubleSums(s6) '
+          },
+          usedDisk: false,
+          spills: 0,
+          spilledBytes: 0,
+          spilledRecords: 0,
+          spilledDataStorageSize: 0,
+          inputStage: {
+            stage: 'scan',
+            planNodeId: 1,
+            nReturned: 61900,
+            executionTimeMillisEstimate: 240,
+            opens: 1,
+            closes: 1,
+            saveState: 14,
+            restoreState: 14,
+            isEOF: 1,
+            numReads: 61900,
+            recordSlot: 3,
+            recordIdSlot: 4,
+            scanFieldNames: [ 'cases', 'deaths' ],
+            scanFieldSlots: [ Long('1'), Long('2') ]
+          }
+        }
+      }
+    }
+  },
+  queryShapeHash: 'A7FE08188B0175C8A89EDF977329D912719A9B53632D7A5183485DA55176F319',
+  command: {
+    aggregate: 'daily_stats',
+    pipeline: [
+      {
+        '$group': {
+          _id: null,
+          total_cases: { '$sum': '$cases' },
+          total_deaths: { '$sum': '$deaths' }
+        }
+      }
+    ],
+    cursor: {},
+    '$db': 'covid_db'
+  },
+  serverInfo: {
+    host: 'cc36789598e0',
+    port: 27017,
+    version: '8.0.14',
+    gitVersion: 'bbdb887c2ac94424af0ee8fcaad39203bdf98671'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  ok: 1
+}
+
+~~~~~
+
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: null,
+...       total_cases: { $sum: "$cases" },
+...       total_deaths: { $sum: "$deaths" }
+...     }
+...   }
+... ])
+[ { _id: null, total_cases: 71503614, total_deaths: 1612833 } ]

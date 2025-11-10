@@ -1,0 +1,471 @@
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: "$countriesAndTerritories",
+...       total_cases_per_country: { $sum: "$cases" }
+...     }
+...   },
+...   {
+...     $sort: { total_cases_per_country: -1 }
+...   }
+... ]).explain("executionStats")
+{
+  explainVersion: '2',
+  stages: [
+    {
+      '$cursor': {
+        queryPlanner: {
+          namespace: 'covid_db.daily_stats',
+          parsedQuery: {},
+          indexFilterSet: false,
+          queryHash: 'BACFB185',
+          planCacheShapeHash: 'BACFB185',
+          planCacheKey: '87345621',
+          optimizationTimeMillis: 16,
+          maxIndexedOrSolutionsReached: false,
+          maxIndexedAndSolutionsReached: false,
+          maxScansToExplodeReached: false,
+          prunedSimilarIndexes: false,
+          winningPlan: {
+            isCached: false,
+            queryPlan: {
+              stage: 'GROUP',
+              planNodeId: 3,
+              inputStage: {
+                stage: 'COLLSCAN',
+                planNodeId: 1,
+                filter: {},
+                direction: 'forward'
+              }
+            },
+            slotBasedPlan: {
+              slots: '$$RESULT=s9 env: {  }',
+              stages: '[3] project [s9 = newObj("_id", s6, "total_cases_per_country", s8)] \n' +
+                '[3] project [s8 = doubleDoubleSumFinalize(s7)] \n' +
+                '[3] group [s6] [s7 = aggDoubleDoubleSum(s1)] spillSlots[s5] mergingExprs[aggMergeDoubleDoubleSums(s5)] \n' +
+                '[3] project [s6 = (s2 ?: null)] \n' +
+                '[1] scan s3 s4 none none none none none none lowPriority [s1 = cases, s2 = countriesAndTerritories] @"560f4e4f-7697-4056-a75b-a6ba444c7e52" true false '
+            }
+          },
+          rejectedPlans: []
+        },
+        executionStats: {
+          executionSuccess: true,
+          nReturned: 214,
+          executionTimeMillis: 236,
+          totalKeysExamined: 0,
+          totalDocsExamined: 61900,
+          executionStages: {
+            stage: 'project',
+            planNodeId: 3,
+            nReturned: 214,
+            executionTimeMillisEstimate: 200,
+            opens: 1,
+            closes: 1,
+            saveState: 14,
+            restoreState: 14,
+            isEOF: 1,
+            projections: {
+              '9': 'newObj("_id", s6, "total_cases_per_country", s8) '
+            },
+            inputStage: {
+              stage: 'project',
+              planNodeId: 3,
+              nReturned: 214,
+              executionTimeMillisEstimate: 195,
+              opens: 1,
+              closes: 1,
+              saveState: 14,
+              restoreState: 14,
+              isEOF: 1,
+              projections: { '8': 'doubleDoubleSumFinalize(s7) ' },
+              inputStage: {
+                stage: 'group',
+                planNodeId: 3,
+                nReturned: 214,
+                executionTimeMillisEstimate: 195,
+                opens: 1,
+                closes: 1,
+                saveState: 14,
+                restoreState: 14,
+                isEOF: 1,
+                groupBySlots: [ Long('6') ],
+                expressions: {
+                  '7': 'aggDoubleDoubleSum(s1) ',
+                  initExprs: { '7': null }
+                },
+                mergingExprs: { '5': 'aggMergeDoubleDoubleSums(s5) ' },
+                usedDisk: false,
+                spills: 0,
+                spilledBytes: 0,
+                spilledRecords: 0,
+                spilledDataStorageSize: 0,
+                inputStage: {
+                  stage: 'project',
+                  planNodeId: 3,
+                  nReturned: 61900,
+                  executionTimeMillisEstimate: 185,
+                  opens: 1,
+                  closes: 1,
+                  saveState: 14,
+                  restoreState: 14,
+                  isEOF: 1,
+                  projections: { '6': '(s2 ?: null) ' },
+                  inputStage: {
+                    stage: 'scan',
+                    planNodeId: 1,
+                    nReturned: 61900,
+                    executionTimeMillisEstimate: 185,
+                    opens: 1,
+                    closes: 1,
+                    saveState: 14,
+                    restoreState: 14,
+                    isEOF: 1,
+                    numReads: 61900,
+                    recordSlot: 3,
+                    recordIdSlot: 4,
+                    scanFieldNames: [ 'cases', 'countriesAndTerritories' ],
+                    scanFieldSlots: [ Long('1'), Long('2') ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      nReturned: Long('214'),
+      executionTimeMillisEstimate: Long('202')
+    },
+    {
+      '$sort': { sortKey: { total_cases_per_country: -1 } },
+      totalDataSizeSortedBytesEstimate: Long('55660'),
+      usedDisk: false,
+      spills: Long('0'),
+      spilledDataStorageSize: Long('0'),
+      nReturned: Long('214'),
+      executionTimeMillisEstimate: Long('202')
+    }
+  ],
+  queryShapeHash: 'DFEF2114544AB5E9BAD547BD521F6305138D66233D9FA091E3826E530204FFA3',
+  serverInfo: {
+    host: 'cc36789598e0',
+    port: 27017,
+    version: '8.0.14',
+    gitVersion: 'bbdb887c2ac94424af0ee8fcaad39203bdf98671'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  command: {
+    aggregate: 'daily_stats',
+    pipeline: [
+      {
+        '$group': {
+          _id: '$countriesAndTerritories',
+          total_cases_per_country: { '$sum': '$cases' }
+        }
+      },
+      { '$sort': { total_cases_per_country: -1 } }
+    ],
+    cursor: {},
+    '$db': 'covid_db'
+  },
+  ok: 1
+}
+
+~~~~~
+
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: "$countriesAndTerritories",
+...       total_cases_per_country: { $sum: "$cases" }
+...     }
+...   },
+...   {
+...     $sort: { total_cases_per_country: -1 }
+...   }
+... ])
+[
+  {
+    _id: 'United_States_of_America',
+    total_cases_per_country: 16256754
+  },
+  { _id: 'India', total_cases_per_country: 9884100 },
+  { _id: 'Brazil', total_cases_per_country: 6901952 },
+  { _id: 'Russia', total_cases_per_country: 2653928 },
+  { _id: 'France', total_cases_per_country: 2376852 },
+  { _id: 'United_Kingdom', total_cases_per_country: 1849403 },
+  { _id: 'Italy', total_cases_per_country: 1843712 },
+  { _id: 'Spain', total_cases_per_country: 1730575 },
+  { _id: 'Argentina', total_cases_per_country: 1498160 },
+  { _id: 'Colombia', total_cases_per_country: 1425774 },
+  { _id: 'Germany', total_cases_per_country: 1337078 },
+  { _id: 'Mexico', total_cases_per_country: 1250044 },
+  { _id: 'Poland', total_cases_per_country: 1135676 },
+  { _id: 'Iran', total_cases_per_country: 1108269 },
+  { _id: 'Turkey', total_cases_per_country: 995471 },
+  { _id: 'Peru', total_cases_per_country: 984973 },
+  { _id: 'Ukraine', total_cases_per_country: 900666 },
+  { _id: 'South_Africa', total_cases_per_country: 860964 },
+  { _id: 'Indonesia', total_cases_per_country: 617820 },
+  { _id: 'Netherlands', total_cases_per_country: 612746 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Belgium', total_cases_per_country: 608001 },
+  { _id: 'Czechia', total_cases_per_country: 581079 },
+  { _id: 'Iraq', total_cases_per_country: 574634 },
+  { _id: 'Chile', total_cases_per_country: 571919 },
+  { _id: 'Romania', total_cases_per_country: 556335 },
+  { _id: 'Bangladesh', total_cases_per_country: 490533 },
+  { _id: 'Canada', total_cases_per_country: 460743 },
+  { _id: 'Philippines', total_cases_per_country: 449400 },
+  { _id: 'Pakistan', total_cases_per_country: 440787 },
+  { _id: 'Morocco', total_cases_per_country: 399609 },
+  { _id: 'Switzerland', total_cases_per_country: 372329 },
+  { _id: 'Saudi_Arabia', total_cases_per_country: 359888 },
+  { _id: 'Israel', total_cases_per_country: 357859 },
+  { _id: 'Portugal', total_cases_per_country: 348744 },
+  { _id: 'Sweden', total_cases_per_country: 320098 },
+  { _id: 'Austria', total_cases_per_country: 320036 },
+  { _id: 'Hungary', total_cases_per_country: 283870 },
+  { _id: 'Serbia', total_cases_per_country: 266432 },
+  { _id: 'Jordan', total_cases_per_country: 259614 },
+  { _id: 'Nepal', total_cases_per_country: 248423 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Ecuador', total_cases_per_country: 202110 },
+  { _id: 'Panama', total_cases_per_country: 193007 },
+  { _id: 'Georgia', total_cases_per_country: 191063 },
+  { _id: 'Kazakhstan', total_cases_per_country: 186277 },
+  { _id: 'United_Arab_Emirates', total_cases_per_country: 184949 },
+  { _id: 'Japan', total_cases_per_country: 179653 },
+  { _id: 'Bulgaria', total_cases_per_country: 179449 },
+  { _id: 'Croatia', total_cases_per_country: 175886 },
+  { _id: 'Azerbaijan', total_cases_per_country: 175874 },
+  { _id: 'Belarus', total_cases_per_country: 160295 },
+  { _id: 'Dominican_Republic', total_cases_per_country: 154692 },
+  { _id: 'Costa_Rica', total_cases_per_country: 150947 },
+  { _id: 'Armenia', total_cases_per_country: 148682 },
+  { _id: 'Bolivia', total_cases_per_country: 147150 },
+  { _id: 'Lebanon', total_cases_per_country: 146520 },
+  { _id: 'Kuwait', total_cases_per_country: 146218 },
+  { _id: 'Qatar', total_cases_per_country: 140961 },
+  { _id: 'Slovakia', total_cases_per_country: 132984 },
+  { _id: 'Guatemala', total_cases_per_country: 129282 },
+  { _id: 'Moldova', total_cases_per_country: 126518 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Oman', total_cases_per_country: 126240 },
+  { _id: 'Palestine', total_cases_per_country: 124657 },
+  { _id: 'Greece', total_cases_per_country: 124534 },
+  { _id: 'Egypt', total_cases_per_country: 121575 },
+  { _id: 'Ethiopia', total_cases_per_country: 116769 },
+  { _id: 'Honduras', total_cases_per_country: 114359 },
+  { _id: 'Tunisia', total_cases_per_country: 111361 },
+  { _id: 'Denmark', total_cases_per_country: 109758 },
+  { _id: 'Myanmar', total_cases_per_country: 108342 },
+  { _id: 'Venezuela', total_cases_per_country: 107177 },
+  { _id: 'Puerto_Rico', total_cases_per_country: 107158 },
+  { _id: 'Bosnia_and_Herzegovina', total_cases_per_country: 101117 },
+  { _id: 'Slovenia', total_cases_per_country: 96314 },
+  { _id: 'Lithuania', total_cases_per_country: 95021 },
+  { _id: 'Paraguay', total_cases_per_country: 93582 },
+  { _id: 'Algeria', total_cases_per_country: 92102 },
+  { _id: 'China', total_cases_per_country: 92021 },
+  { _id: 'Kenya', total_cases_per_country: 91892 },
+  { _id: 'Libya', total_cases_per_country: 90779 },
+  { _id: 'Bahrain', total_cases_per_country: 89143 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Malaysia', total_cases_per_country: 83475 },
+  { _id: 'Kyrgyzstan', total_cases_per_country: 77674 },
+  { _id: 'Ireland', total_cases_per_country: 76185 },
+  { _id: 'Uzbekistan', total_cases_per_country: 75094 },
+  { _id: 'North_Macedonia', total_cases_per_country: 73638 },
+  { _id: 'Nigeria', total_cases_per_country: 73175 },
+  { _id: 'Singapore', total_cases_per_country: 58320 },
+  { _id: 'Ghana', total_cases_per_country: 53014 },
+  { _id: 'Afghanistan', total_cases_per_country: 49273 },
+  { _id: 'Albania', total_cases_per_country: 48530 },
+  { _id: 'Kosovo', total_cases_per_country: 46580 },
+  { _id: 'South_Korea', total_cases_per_country: 43484 },
+  { _id: 'El_Salvador', total_cases_per_country: 41880 },
+  { _id: 'Montenegro', total_cases_per_country: 41426 },
+  { _id: 'Luxembourg', total_cases_per_country: 41272 },
+  { _id: 'Norway', total_cases_per_country: 40022 },
+  { _id: 'Sri_Lanka', total_cases_per_country: 32790 },
+  { _id: 'Finland', total_cases_per_country: 30810 },
+  { _id: 'Australia', total_cases_per_country: 28031 },
+  { _id: 'Uganda', total_cases_per_country: 27532 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Latvia', total_cases_per_country: 25675 },
+  { _id: 'Cameroon', total_cases_per_country: 25143 },
+  { _id: 'Cote_dIvoire', total_cases_per_country: 21680 },
+  { _id: 'Sudan', total_cases_per_country: 21386 },
+  { _id: 'Zambia', total_cases_per_country: 18274 },
+  { _id: 'Estonia', total_cases_per_country: 18055 },
+  { _id: 'Madagascar', total_cases_per_country: 17638 },
+  { _id: 'Senegal', total_cases_per_country: 17075 },
+  { _id: 'Mozambique', total_cases_per_country: 16954 },
+  { _id: 'Namibia', total_cases_per_country: 16536 },
+  { _id: 'Angola', total_cases_per_country: 16188 },
+  { _id: 'French_Polynesia', total_cases_per_country: 15618 },
+  { _id: 'Cyprus', total_cases_per_country: 15101 },
+  {
+    _id: 'Democratic_Republic_of_the_Congo',
+    total_cases_per_country: 14512
+  },
+  { _id: 'Guinea', total_cases_per_country: 13420 },
+  { _id: 'Maldives', total_cases_per_country: 13368 },
+  { _id: 'Tajikistan', total_cases_per_country: 12704 },
+  { _id: 'Botswana', total_cases_per_country: 12501 },
+  { _id: 'Jamaica', total_cases_per_country: 11710 },
+  { _id: 'Cape_Verde', total_cases_per_country: 11357 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Zimbabwe', total_cases_per_country: 11246 },
+  { _id: 'Malta', total_cases_per_country: 11101 },
+  { _id: 'Mauritania', total_cases_per_country: 10780 },
+  { _id: 'Uruguay', total_cases_per_country: 9708 },
+  { _id: 'Haiti', total_cases_per_country: 9565 },
+  { _id: 'Cuba', total_cases_per_country: 9423 },
+  { _id: 'Gabon', total_cases_per_country: 9330 },
+  { _id: 'Belize', total_cases_per_country: 9295 },
+  { _id: 'Syria', total_cases_per_country: 9166 },
+  { _id: 'Bahamas', total_cases_per_country: 7674 },
+  { _id: 'Andorra', total_cases_per_country: 7338 },
+  { _id: 'Guam', total_cases_per_country: 7106 },
+  { _id: 'Trinidad_and_Tobago', total_cases_per_country: 6879 },
+  { _id: 'Eswatini', total_cases_per_country: 6768 },
+  { _id: 'Rwanda', total_cases_per_country: 6659 },
+  { _id: 'Malawi', total_cases_per_country: 6066 },
+  { _id: 'Congo', total_cases_per_country: 6049 },
+  { _id: 'Guyana', total_cases_per_country: 5920 },
+  { _id: 'Nicaragua', total_cases_per_country: 5887 },
+  { _id: 'Mali', total_cases_per_country: 5814 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Djibouti', total_cases_per_country: 5728 },
+  { _id: 'Iceland', total_cases_per_country: 5557 },
+  { _id: 'Suriname', total_cases_per_country: 5353 },
+  { _id: 'Equatorial_Guinea', total_cases_per_country: 5185 },
+  { _id: 'Aruba', total_cases_per_country: 5049 },
+  { _id: 'Central_African_Republic', total_cases_per_country: 4936 },
+  { _id: 'Somalia', total_cases_per_country: 4579 },
+  { _id: 'Thailand', total_cases_per_country: 4237 },
+  { _id: 'Burkina_Faso', total_cases_per_country: 4030 },
+  { _id: 'Gambia', total_cases_per_country: 3782 },
+  { _id: 'Cura├ºao', total_cases_per_country: 3624 },
+  { _id: 'Togo', total_cases_per_country: 3251 },
+  { _id: 'South_Sudan', total_cases_per_country: 3206 },
+  { _id: 'Benin', total_cases_per_country: 3090 },
+  { _id: 'Guinea_Bissau', total_cases_per_country: 2444 },
+  { _id: 'Sierra_Leone', total_cases_per_country: 2440 },
+  { _id: 'Niger', total_cases_per_country: 2258 },
+  { _id: 'Lesotho', total_cases_per_country: 2250 },
+  { _id: 'Yemen', total_cases_per_country: 2083 },
+  { _id: 'San_Marino', total_cases_per_country: 1947 }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'United_States_Virgin_Islands',
+    total_cases_per_country: 1807
+  },
+  { _id: 'Jersey', total_cases_per_country: 1779 },
+  { _id: 'Chad', total_cases_per_country: 1770 },
+  { _id: 'New_Zealand', total_cases_per_country: 1740 },
+  { _id: 'Liberia', total_cases_per_country: 1676 },
+  { _id: 'Liechtenstein', total_cases_per_country: 1514 },
+  { _id: 'Vietnam', total_cases_per_country: 1397 },
+  { _id: 'Sint_Maarten', total_cases_per_country: 1232 },
+  { _id: 'Gibraltar', total_cases_per_country: 1075 },
+  { _id: 'Sao_Tome_and_Principe', total_cases_per_country: 1009 },
+  { _id: 'Mongolia', total_cases_per_country: 912 },
+  { _id: 'Turks_and_Caicos_islands', total_cases_per_country: 769 },
+  { _id: 'Western_Sahara', total_cases_per_country: 766 },
+  { _id: 'Taiwan', total_cases_per_country: 740 },
+  { _id: 'Burundi', total_cases_per_country: 729 },
+  { _id: 'Papua_New_Guinea', total_cases_per_country: 725 },
+  { _id: 'Eritrea', total_cases_per_country: 711 },
+  {
+    _id: 'Cases_on_an_international_conveyance_Japan',
+    total_cases_per_country: 696
+  },
+  { _id: 'Monaco', total_cases_per_country: 668 },
+  { _id: 'Comoros', total_cases_per_country: 628 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Faroe_Islands', total_cases_per_country: 528 },
+  { _id: 'Mauritius', total_cases_per_country: 515 },
+  { _id: 'United_Republic_of_Tanzania', total_cases_per_country: 509 },
+  { _id: 'Bhutan', total_cases_per_country: 438 },
+  { _id: 'Bermuda', total_cases_per_country: 431 },
+  { _id: 'Isle_of_Man', total_cases_per_country: 370 },
+  { _id: 'Cambodia', total_cases_per_country: 359 },
+  { _id: 'Cayman_Islands', total_cases_per_country: 298 },
+  { _id: 'Barbados', total_cases_per_country: 292 },
+  { _id: 'Guernsey', total_cases_per_country: 289 },
+  { _id: 'Saint_Lucia', total_cases_per_country: 275 },
+  { _id: 'Seychelles', total_cases_per_country: 187 },
+  {
+    _id: 'Bonaire, Saint Eustatius and Saba',
+    total_cases_per_country: 173
+  },
+  { _id: 'Brunei_Darussalam', total_cases_per_country: 152 },
+  { _id: 'Antigua_and_Barbuda', total_cases_per_country: 148 },
+  { _id: 'Northern_Mariana_Islands', total_cases_per_country: 113 },
+  {
+    _id: 'Saint_Vincent_and_the_Grenadines',
+    total_cases_per_country: 98
+  },
+  { _id: 'Dominica', total_cases_per_country: 87 },
+  { _id: 'British_Virgin_Islands', total_cases_per_country: 76 },
+  { _id: 'Grenada', total_cases_per_country: 69 }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Fiji', total_cases_per_country: 46 },
+  { _id: 'Laos', total_cases_per_country: 41 },
+  { _id: 'New_Caledonia', total_cases_per_country: 36 },
+  { _id: 'Timor_Leste', total_cases_per_country: 31 },
+  { _id: 'Saint_Kitts_and_Nevis', total_cases_per_country: 27 },
+  { _id: 'Holy_See', total_cases_per_country: 26 },
+  { _id: 'Greenland', total_cases_per_country: 19 },
+  { _id: 'Falkland_Islands_(Malvinas)', total_cases_per_country: 19 },
+  { _id: 'Solomon_Islands', total_cases_per_country: 17 },
+  { _id: 'Montserrat', total_cases_per_country: 13 },
+  { _id: 'Anguilla', total_cases_per_country: 10 },
+  { _id: 'Marshall_Islands', total_cases_per_country: 4 },
+  { _id: 'Wallis_and_Futuna', total_cases_per_country: 3 },
+  { _id: 'Vanuatu', total_cases_per_country: 1 }
+]

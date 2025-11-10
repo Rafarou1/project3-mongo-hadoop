@@ -1,0 +1,17 @@
+cat << EOF > france_mapper.py
+#!/usr/bin/python
+import sys
+import json
+
+for line in sys.stdin:
+    try:
+        record = json.loads(line)
+        
+        country = record.get("countriesAndTerritories")
+        
+        if country == "France":
+            print line.strip()
+            
+    except:
+        continue
+EOF

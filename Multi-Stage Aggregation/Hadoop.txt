@@ -1,0 +1,369 @@
+time hadoop jar /usr/local/hadoop-2.7.2/share/hadoop/tools/lib/hadoop-streaming-2.7.2.jar \
+>     -mapper rate_mapper_1.py \
+>     -reducer rate_reducer_1.py \
+>     -input /input/ecdc_data.jsonl \
+>     -output /output_sums \
+>     -file rate_mapper_1.py \
+>     -file rate_reducer_1.py
+25/11/10 00:35:03 WARN streaming.StreamJob: -file option is deprecated, please use generic option -files instead.
+packageJobJar: [rate_mapper_1.py, rate_reducer_1.py, /tmp/hadoop-unjar8371563275513600058/] [] /tmp/streamjob4119932684281245811.jar tmpDir=null
+25/11/10 00:35:05 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:35:05 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:35:05 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:35:05 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:35:07 INFO mapred.FileInputFormat: Total input paths to process : 1
+25/11/10 00:35:07 INFO mapreduce.JobSubmitter: number of splits:2
+25/11/10 00:35:08 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1762731689969_0004
+25/11/10 00:35:09 INFO impl.YarnClientImpl: Submitted application application_1762731689969_0004
+25/11/10 00:35:09 INFO mapreduce.Job: The url to track the job: http://9fcdc04a709a:8088/proxy/application_1762731689969_0004/
+25/11/10 00:35:09 INFO mapreduce.Job: Running job: job_1762731689969_0004
+25/11/10 00:35:16 INFO mapreduce.Job: Job job_1762731689969_0004 running in uber mode : false
+25/11/10 00:35:16 INFO mapreduce.Job:  map 0% reduce 0%
+25/11/10 00:35:25 INFO mapreduce.Job:  map 100% reduce 0%
+25/11/10 00:35:31 INFO mapreduce.Job:  map 100% reduce 100%
+25/11/10 00:35:34 INFO mapreduce.Job: Job job_1762731689969_0004 completed successfully
+25/11/10 00:35:35 INFO mapreduce.Job: Counters: 49
+        File System Counters
+                FILE: Number of bytes read=1075843
+                FILE: Number of bytes written=2515584
+                FILE: Number of read operations=0
+                FILE: Number of large read operations=0
+                FILE: Number of write operations=0
+                HDFS: Number of bytes read=17685551
+                HDFS: Number of bytes written=4290
+                HDFS: Number of read operations=9
+                HDFS: Number of large read operations=0
+                HDFS: Number of write operations=2
+        Job Counters
+                Launched map tasks=2
+                Launched reduce tasks=1
+                Data-local map tasks=2
+                Total time spent by all maps in occupied slots (ms)=12607
+                Total time spent by all reduces in occupied slots (ms)=3305
+                Total time spent by all map tasks (ms)=12607
+                Total time spent by all reduce tasks (ms)=3305
+                Total vcore-milliseconds taken by all map tasks=12607
+                Total vcore-milliseconds taken by all reduce tasks=3305
+                Total megabyte-milliseconds taken by all map tasks=12909568
+                Total megabyte-milliseconds taken by all reduce tasks=3384320
+        Map-Reduce Framework
+                Map input records=61900
+                Map output records=61634
+                Map output bytes=952569
+                Map output materialized bytes=1075849
+                Input split bytes=196
+                Combine input records=0
+                Combine output records=0
+                Reduce input groups=213
+                Reduce shuffle bytes=1075849
+                Reduce input records=61634
+                Reduce output records=213
+                Spilled Records=123268
+                Shuffled Maps =2
+                Failed Shuffles=0
+                Merged Map outputs=2
+                GC time elapsed (ms)=239
+                CPU time spent (ms)=7340
+                Physical memory (bytes) snapshot=675938304
+                Virtual memory (bytes) snapshot=5946884096
+                Total committed heap usage (bytes)=502792192
+        Shuffle Errors
+                BAD_ID=0
+                CONNECTION=0
+                IO_ERROR=0
+                WRONG_LENGTH=0
+                WRONG_MAP=0
+                WRONG_REDUCE=0
+        File Input Format Counters
+                Bytes Read=17685355
+        File Output Format Counters
+                Bytes Written=4290
+25/11/10 00:35:35 INFO streaming.StreamJob: Output directory: /output_sums
+
+real    0m33.713s
+user    0m9.483s
+sys     0m2.789s
+
+~~~~~
+
+time hadoop jar /usr/local/hadoop-2.7.2/share/hadoop/tools/lib/hadoop-streaming-2.7.2.jar \
+>     -D mapred.reduce.tasks=0 \
+>     -mapper rate_mapper_2.py \
+>     -input /output_sums \
+>     -output /output_rates \
+>     -file rate_mapper_2.py
+25/11/10 00:38:01 WARN streaming.StreamJob: -file option is deprecated, please use generic option -files instead.
+packageJobJar: [rate_mapper_2.py, /tmp/hadoop-unjar3646002546796559278/] [] /tmp/streamjob5661961557371572777.jar tmpDir=null
+25/11/10 00:38:03 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:38:03 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:38:04 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:38:04 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:38:05 INFO mapred.FileInputFormat: Total input paths to process : 1
+25/11/10 00:38:05 INFO mapreduce.JobSubmitter: number of splits:2
+25/11/10 00:38:05 INFO Configuration.deprecation: mapred.reduce.tasks is deprecated. Instead, use mapreduce.job.reduces
+25/11/10 00:38:05 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1762731689969_0005
+25/11/10 00:38:05 INFO impl.YarnClientImpl: Submitted application application_1762731689969_0005
+25/11/10 00:38:05 INFO mapreduce.Job: The url to track the job: http://9fcdc04a709a:8088/proxy/application_1762731689969_0005/
+25/11/10 00:38:05 INFO mapreduce.Job: Running job: job_1762731689969_0005
+25/11/10 00:38:11 INFO mapreduce.Job: Job job_1762731689969_0005 running in uber mode : false
+25/11/10 00:38:11 INFO mapreduce.Job:  map 0% reduce 0%
+25/11/10 00:38:18 INFO mapreduce.Job:  map 100% reduce 0%
+25/11/10 00:38:19 INFO mapreduce.Job: Job job_1762731689969_0005 completed successfully
+25/11/10 00:38:20 INFO mapreduce.Job: Counters: 30
+        File System Counters
+                FILE: Number of bytes read=0
+                FILE: Number of bytes written=241312
+                FILE: Number of read operations=0
+                FILE: Number of large read operations=0
+                FILE: Number of write operations=0
+                HDFS: Number of bytes read=6633
+                HDFS: Number of bytes written=4155
+                HDFS: Number of read operations=10
+                HDFS: Number of large read operations=0
+                HDFS: Number of write operations=4
+        Job Counters
+                Launched map tasks=2
+                Data-local map tasks=2
+                Total time spent by all maps in occupied slots (ms)=8304
+                Total time spent by all reduces in occupied slots (ms)=0
+                Total time spent by all map tasks (ms)=8304
+                Total vcore-milliseconds taken by all map tasks=8304
+                Total megabyte-milliseconds taken by all map tasks=8503296
+        Map-Reduce Framework
+                Map input records=213
+                Map output records=213
+                Input split bytes=198
+                Spilled Records=0
+                Failed Shuffles=0
+                Merged Map outputs=0
+                GC time elapsed (ms)=169
+                CPU time spent (ms)=1300
+                Physical memory (bytes) snapshot=327266304
+                Virtual memory (bytes) snapshot=3962880000
+                Total committed heap usage (bytes)=192413696
+        File Input Format Counters
+                Bytes Read=6435
+        File Output Format Counters
+                Bytes Written=4155
+25/11/10 00:38:20 INFO streaming.StreamJob: Output directory: /output_rates
+
+real    0m20.476s
+user    0m9.063s
+sys     0m2.469s
+
+~~~~~
+
+hdfs dfs -cat /output_rates/part-0000*
+Afghanistan     4.000162
+Albania 2.066763
+Algeria 2.818614
+Andorra 1.076588
+Angola  2.291821
+Anguilla        0.000000
+Antigua_and_Barbuda     2.702703
+Argentina       2.721071
+Armenia 1.683459
+Aruba   0.911071
+Australia       3.239271
+Austria 1.374845
+Azerbaijan      1.092828
+Bahamas 2.124055
+Bahrain 0.390384
+Bangladesh      1.437620
+Barbados        2.397260
+Belarus 0.787922
+Belgium 2.952462
+Belize  2.097902
+Benin   1.423948
+Bermuda 2.088167
+Bhutan  0.000000
+Bolivia 6.128440
+Bonaire, Saint Eustatius and Saba       1.734104
+Bosnia_and_Herzegovina  3.299149
+Botswana        0.295976
+Brazil  2.628271
+British_Virgin_Islands  1.315789
+Brunei_Darussalam       1.973684
+Bulgaria        3.169703
+Burkina_Faso    1.761787
+Burundi 0.137174
+Cambodia        0.000000
+Cameroon        1.761922
+Canada  2.915074
+Cape_Verde      0.968566
+Cases_on_an_international_conveyance_Japan      1.005747
+Cayman_Islands  0.671141
+Central_African_Republic        1.276337
+Chad    5.762712
+Chile   2.777666
+China   5.149911
+Colombia        2.739074
+Comoros 1.114650
+Congo   1.636634
+Costa_Rica      1.255408
+Cote_dIvoire    0.613469
+Croatia 1.500972
+Cuba    1.453889
+Cyprus  0.516522
+Czechia 1.653648
+Democratic_Republic_of_the_Congo        2.446251
+Denmark 0.857341
+Djibouti        1.064944
+Dominica        0.000000
+Dominican_Republic      1.526259
+Ecuador 6.865073
+Egypt   5.691960
+El_Salvador     2.877268
+Equatorial_Guinea       1.639344
+Eritrea 0.000000
+Estonia 0.825256
+Eswatini        1.876478
+Ethiopia        1.546643
+Falkland_Islands_(Malvinas)     0.000000
+Faroe_Islands   0.000000
+Fiji    4.347826
+Finland 1.470302
+France  2.436458
+French_Polynesia        0.582661
+Gabon   0.675241
+Gambia  3.252247
+Georgia 0.962510
+Germany 1.643509
+Ghana   0.616818
+Gibraltar       0.465116
+Greece  2.910852
+Greenland       0.000000
+Grenada 0.000000
+Guam    1.660569
+Guatemala       3.421203
+Guernsey        4.498270
+Guinea  0.588674
+Guinea_Bissau   1.800327
+Guyana  2.618243
+Haiti   2.446419
+Holy_See        0.000000
+Honduras        2.601457
+Hungary 2.511713
+Iceland 0.503869
+India   1.450360
+Indonesia       3.046033
+Iran    4.709687
+Iraq    2.189046
+Ireland 2.787950
+Isle_of_Man     6.756757
+Israel  0.838040
+Italy   3.499462
+Jamaica 2.331341
+Japan   1.438885
+Jersey  1.798763
+Jordan  1.296155
+Kazakhstan      1.370003
+Kenya   1.727027
+Kosovo  2.571919
+Kuwait  0.623042
+Kyrgyzstan      1.689111
+Laos    0.000000
+Latvia  1.359299
+Lebanon 0.819001
+Lesotho 1.955556
+Liberia 4.952267
+Libya   1.430948
+Liechtenstein   1.188904
+Lithuania       0.868229
+Luxembourg      0.959488
+Madagascar      1.462751
+Malawi  3.082756
+Malaysia        0.497155
+Maldives        0.359066
+Mali    3.336773
+Malta   1.495361
+Marshall_Islands        0.000000
+Mauritania      2.059369
+Mauritius       1.941748
+Mexico  9.115919
+Moldova 2.032912
+Monaco  0.299401
+Mongolia        0.000000
+Montenegro      1.404915
+Montserrat      7.692308
+Morocco 1.657620
+Mozambique      0.837560
+Myanmar 2.093371
+Namibia 0.967586
+Nepal   0.683512
+Netherlands     1.637546
+New_Caledonia   0.000000
+New_Zealand     1.436782
+Nicaragua       2.751826
+Niger   3.542958
+Nigeria 1.635805
+North_Macedonia 2.880306
+Northern_Mariana_Islands        1.769912
+Norway  0.966968
+Oman    1.165241
+Pakistan        2.003689
+Palestine       0.865575
+Panama  1.738797
+Papua_New_Guinea        1.103448
+Paraguay        2.086940
+Peru    3.723655
+Philippines     1.943258
+Poland  2.013250
+Portugal        1.594006
+Puerto_Rico     1.187032
+Qatar   0.170260
+Romania 2.405924
+Russia  1.768737
+Rwanda  0.840967
+Saint_Kitts_and_Nevis   0.000000
+Saint_Lucia     1.454545
+Saint_Vincent_and_the_Grenadines        0.000000
+San_Marino      2.619414
+Sao_Tome_and_Principe   1.684836
+Saudi_Arabia    1.680523
+Senegal 2.043924
+Serbia  0.874895
+Seychelles      0.000000
+Sierra_Leone    3.073770
+Singapore       0.049726
+Sint_Maarten    2.110390
+Slovakia        0.883565
+Slovenia        1.514837
+Solomon_Islands 0.000000
+Somalia 2.642498
+South_Africa    2.703481
+South_Korea     1.349922
+South_Sudan     1.933874
+Spain   2.751918
+Sri_Lanka       0.463556
+Sudan   6.298513
+Suriname        2.185690
+Sweden  2.347406
+Switzerland     1.444421
+Syria   5.651320
+Taiwan  0.945946
+Tajikistan      0.692695
+Thailand        1.416096
+Timor_Leste     0.000000
+Togo    2.030145
+Trinidad_and_Tobago     1.773514
+Tunisia 3.496736
+Turkey  1.627270
+Turks_and_Caicos_islands        0.780234
+Uganda  0.802702
+Ukraine 1.692858
+United_Arab_Emirates    0.333605
+United_Kingdom  3.469768
+United_Republic_of_Tanzania     4.125737
+United_States_Virgin_Islands    1.272828
+United_States_of_America        1.840324
+Uruguay 0.947672
+Uzbekistan      0.814979
+Vanuatu 0.000000
+Venezuela       0.885451
+Vietnam 2.505369
+Wallis_and_Futuna       0.000000
+Western_Sahara  0.130548
+Yemen   29.092655
+Zambia  2.008318
+Zimbabwe        2.729860

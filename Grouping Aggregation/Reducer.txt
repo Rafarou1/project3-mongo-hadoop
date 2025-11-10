@@ -1,0 +1,26 @@
+cat << EOF > country_cases_reducer.py
+#!/usr/bin/python
+import sys
+
+current_country = None
+current_count = 0
+
+for line in sys.stdin:
+    try:
+        country, count = line.strip().split('\t')
+        count = int(count)
+    except ValueError:
+        continue
+
+    if current_country == country:
+        current_count += count
+    else:
+        if current_country:
+            print "%s\t%s" % (current_country, current_count)
+        
+        current_count = count
+        current_country = country
+
+if current_country:
+    print "%s\t%s" % (current_country, current_count)
+EOF

@@ -1,0 +1,16 @@
+cat << EOF > global_mapper.py
+#!/usr/bin/python
+import sys
+import json
+
+for line in sys.stdin:
+    try:
+        record = json.loads(line)
+        cases = record.get("cases", 0)
+        deaths = record.get("deaths", 0)
+        
+        print "global_totals\t%s,%s" % (cases, deaths)
+        
+    except:
+        continue
+EOF

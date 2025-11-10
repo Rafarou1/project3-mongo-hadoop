@@ -1,0 +1,91 @@
+time hadoop jar /usr/local/hadoop-2.7.2/share/hadoop/tools/lib/hadoop-streaming-2.7.2.jar \
+>     -mapper global_mapper.py \
+>     -reducer global_reducer.py \
+>     -input /input/ecdc_data.jsonl \
+>     -output /output_global \
+>     -file global_mapper.py \
+>     -file global_reducer.py
+25/11/10 00:18:12 WARN streaming.StreamJob: -file option is deprecated, please use generic option -files instead.
+packageJobJar: [global_mapper.py, global_reducer.py, /tmp/hadoop-unjar8374079893143112555/] [] /tmp/streamjob4010263143528636306.jar tmpDir=null
+25/11/10 00:18:14 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:18:14 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:18:14 INFO impl.TimelineClientImpl: Timeline service address: http://localhost:8188/ws/v1/timeline/
+25/11/10 00:18:14 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+25/11/10 00:18:15 INFO mapred.FileInputFormat: Total input paths to process : 1
+25/11/10 00:18:15 INFO mapreduce.JobSubmitter: number of splits:2
+25/11/10 00:18:16 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1762731689969_0002
+25/11/10 00:18:16 INFO impl.YarnClientImpl: Submitted application application_1762731689969_0002
+25/11/10 00:18:16 INFO mapreduce.Job: The url to track the job: http://9fcdc04a709a:8088/proxy/application_1762731689969_0002/
+25/11/10 00:18:16 INFO mapreduce.Job: Running job: job_1762731689969_0002
+25/11/10 00:18:26 INFO mapreduce.Job: Job job_1762731689969_0002 running in uber mode : false
+25/11/10 00:18:26 INFO mapreduce.Job:  map 0% reduce 0%
+25/11/10 00:18:40 INFO mapreduce.Job:  map 100% reduce 0%
+25/11/10 00:18:47 INFO mapreduce.Job:  map 100% reduce 100%
+25/11/10 00:18:47 INFO mapreduce.Job: Job job_1762731689969_0002 completed successfully
+25/11/10 00:18:47 INFO mapreduce.Job: Counters: 49
+        File System Counters
+                FILE: Number of bytes read=1316383
+                FILE: Number of bytes written=2996670
+                FILE: Number of read operations=0
+                FILE: Number of large read operations=0
+                FILE: Number of write operations=0
+                HDFS: Number of bytes read=17685551
+                HDFS: Number of bytes written=42
+                HDFS: Number of read operations=9
+                HDFS: Number of large read operations=0
+                HDFS: Number of write operations=2
+        Job Counters
+                Launched map tasks=2
+                Launched reduce tasks=1
+                Data-local map tasks=2
+                Total time spent by all maps in occupied slots (ms)=24157
+                Total time spent by all reduces in occupied slots (ms)=2032
+                Total time spent by all map tasks (ms)=24157
+                Total time spent by all reduce tasks (ms)=2032
+                Total vcore-milliseconds taken by all map tasks=24157
+                Total vcore-milliseconds taken by all reduce tasks=2032
+                Total megabyte-milliseconds taken by all map tasks=24736768
+                Total megabyte-milliseconds taken by all reduce tasks=2080768
+        Map-Reduce Framework
+                Map input records=61900
+                Map output records=61900
+                Map output bytes=1192577
+                Map output materialized bytes=1316389
+                Input split bytes=196
+                Combine input records=0
+                Combine output records=0
+                Reduce input groups=1
+                Reduce shuffle bytes=1316389
+                Reduce input records=61900
+                Reduce output records=2
+                Spilled Records=123800
+                Shuffled Maps =2
+                Failed Shuffles=0
+                Merged Map outputs=2
+                GC time elapsed (ms)=530
+                CPU time spent (ms)=10460
+                Physical memory (bytes) snapshot=672718848
+                Virtual memory (bytes) snapshot=5944279040
+                Total committed heap usage (bytes)=493355008
+        Shuffle Errors
+                BAD_ID=0
+                CONNECTION=0
+                IO_ERROR=0
+                WRONG_LENGTH=0
+                WRONG_MAP=0
+                WRONG_REDUCE=0
+        File Input Format Counters
+                Bytes Read=17685355
+        File Output Format Counters
+                Bytes Written=42
+25/11/10 00:18:47 INFO streaming.StreamJob: Output directory: /output_global
+
+real    0m36.379s
+user    0m7.725s
+sys     0m2.141s
+
+~~~~~
+
+hdfs dfs -cat /output_global/part-00000
+total_cases     71503614
+total_deaths    1612833

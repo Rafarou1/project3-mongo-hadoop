@@ -1,0 +1,22 @@
+cat << EOF > global_reducer.py
+#!/usr/bin/python
+import sys
+
+total_cases = 0
+total_deaths = 0
+
+for line in sys.stdin:
+    try:
+        key, value = line.strip().split('\t')
+        
+        cases, deaths = value.split(',')
+        
+        total_cases += int(cases)
+        total_deaths += int(deaths)
+        
+    except:
+        continue
+
+print "total_cases\t%s" % total_cases
+print "total_deaths\t%s" % total_deaths
+EOF

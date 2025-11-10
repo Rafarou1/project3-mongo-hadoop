@@ -1,0 +1,29 @@
+cat << EOF > rate_reducer_1.py
+#!/usr/bin/python
+import sys
+
+current_country = None
+total_cases = 0
+total_deaths = 0
+
+for line in sys.stdin:
+    try:
+        country, counts = line.strip().split('\t')
+        cases, deaths = counts.split(',')
+    except ValueError:
+        continue
+
+    if current_country == country:
+        total_cases += int(cases)
+        total_deaths += int(deaths)
+    else:
+        if current_country:
+            print "%s\t%s,%s" % (current_country, total_cases, total_deaths)
+        
+        current_country = country
+        total_cases = int(cases)
+        total_deaths = int(deaths)
+
+if current_country:
+    print "%s\t%s,%s" % (current_country, total_cases, total_deaths)
+EOF

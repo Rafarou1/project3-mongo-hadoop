@@ -1,0 +1,18 @@
+cat << EOF > rate_mapper_1.py
+#!/usr/bin/python
+import sys
+import json
+
+for line in sys.stdin:
+    try:
+        record = json.loads(line)
+        country = record.get("countriesAndTerritories")
+        cases = record.get("cases", 0)
+        deaths = record.get("deaths", 0)
+        
+        if country:
+            print "%s\t%s,%s" % (country, cases, deaths)
+            
+    except:
+        continue
+EOF

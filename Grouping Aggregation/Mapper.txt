@@ -1,0 +1,17 @@
+cat << EOF > country_cases_mapper.py
+#!/usr/bin/python
+import sys
+import json
+
+for line in sys.stdin:
+    try:
+        record = json.loads(line)
+        country = record.get("countriesAndTerritories")
+        cases = record.get("cases", 0)
+        
+        if country:
+            print "%s\t%s" % (country, cases)
+            
+    except:
+        continue
+EOF

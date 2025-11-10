@@ -1,0 +1,1588 @@
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: "$countriesAndTerritories",
+...       total_cases: { $sum: "$cases" },
+...       total_deaths: { $sum: "$deaths" }
+...     }
+...   },
+...   {
+...     $project: {
+...       total_cases: 1,
+...       total_deaths: 1,
+...       fatality_rate: {
+...         $cond: [
+...           { $eq: ["$total_cases", 0] },
+...           0,
+...           { $multiply: [ { $divide: ["$total_deaths", "$total_cases"] }, 100 ] }
+...         ]
+...       }
+...     }
+...   },
+...   {
+...     $sort: { fatality_rate: -1 }
+...   }
+... ]).explain("executionStats")
+{
+  explainVersion: '2',
+  stages: [
+    {
+      '$cursor': {
+        queryPlanner: {
+          namespace: 'covid_db.daily_stats',
+          parsedQuery: {},
+          indexFilterSet: false,
+          queryHash: 'D972881E',
+          planCacheShapeHash: 'D972881E',
+          planCacheKey: 'C0E9EEDE',
+          optimizationTimeMillis: 11,
+          maxIndexedOrSolutionsReached: false,
+          maxIndexedAndSolutionsReached: false,
+          maxScansToExplodeReached: false,
+          prunedSimilarIndexes: false,
+          winningPlan: {
+            isCached: false,
+            queryPlan: {
+              stage: 'GROUP',
+              planNodeId: 3,
+              inputStage: {
+                stage: 'COLLSCAN',
+                planNodeId: 1,
+                filter: {},
+                direction: 'forward'
+              }
+            },
+            slotBasedPlan: {
+              slots: '$$RESULT=s13 env: {  }',
+              stages: '[3] project [s13 = newObj("_id", s8, "total_cases", s11, "total_deaths", s12)] \n' +
+                '[3] project [s11 = doubleDoubleSumFinalize(s9), s12 = doubleDoubleSumFinalize(s10)] \n' +
+                '[3] group [s8] [s9 = aggDoubleDoubleSum(s1), s10 = aggDoubleDoubleSum(s3)] spillSlots[s6, s7] mergingExprs[aggMergeDoubleDoubleSums(s6), aggMergeDoubleDoubleSums(s7)] \n' +
+                '[3] project [s8 = (s2 ?: null)] \n' +
+                '[1] scan s4 s5 none none none none none none lowPriority [s1 = cases, s2 = countriesAndTerritories, s3 = deaths] @"560f4e4f-7697-4056-a75b-a6ba444c7e52" true false '
+            }
+          },
+          rejectedPlans: []
+        },
+        executionStats: {
+          executionSuccess: true,
+          nReturned: 214,
+          executionTimeMillis: 222,
+          totalKeysExamined: 0,
+          totalDocsExamined: 61900,
+          executionStages: {
+            stage: 'project',
+            planNodeId: 3,
+            nReturned: 214,
+            executionTimeMillisEstimate: 189,
+            opens: 1,
+            closes: 1,
+            saveState: 14,
+            restoreState: 14,
+            isEOF: 1,
+            projections: {
+              '13': 'newObj("_id", s8, "total_cases", s11, "total_deaths", s12) '
+            },
+            inputStage: {
+              stage: 'project',
+              planNodeId: 3,
+              nReturned: 214,
+              executionTimeMillisEstimate: 189,
+              opens: 1,
+              closes: 1,
+              saveState: 14,
+              restoreState: 14,
+              isEOF: 1,
+              projections: {
+                '11': 'doubleDoubleSumFinalize(s9) ',
+                '12': 'doubleDoubleSumFinalize(s10) '
+              },
+              inputStage: {
+                stage: 'group',
+                planNodeId: 3,
+                nReturned: 214,
+                executionTimeMillisEstimate: 189,
+                opens: 1,
+                closes: 1,
+                saveState: 14,
+                restoreState: 14,
+                isEOF: 1,
+                groupBySlots: [ Long('8') ],
+                expressions: {
+                  '9': 'aggDoubleDoubleSum(s1) ',
+                  '10': 'aggDoubleDoubleSum(s3) ',
+                  initExprs: { '9': null, '10': null }
+                },
+                mergingExprs: {
+                  '6': 'aggMergeDoubleDoubleSums(s6) ',
+                  '7': 'aggMergeDoubleDoubleSums(s7) '
+                },
+                usedDisk: false,
+                spills: 0,
+                spilledBytes: 0,
+                spilledRecords: 0,
+                spilledDataStorageSize: 0,
+                inputStage: {
+                  stage: 'project',
+                  planNodeId: 3,
+                  nReturned: 61900,
+                  executionTimeMillisEstimate: 179,
+                  opens: 1,
+                  closes: 1,
+                  saveState: 14,
+                  restoreState: 14,
+                  isEOF: 1,
+                  projections: { '8': '(s2 ?: null) ' },
+                  inputStage: {
+                    stage: 'scan',
+                    planNodeId: 1,
+                    nReturned: 61900,
+                    executionTimeMillisEstimate: 179,
+                    opens: 1,
+                    closes: 1,
+                    saveState: 14,
+                    restoreState: 14,
+                    isEOF: 1,
+                    numReads: 61900,
+                    recordSlot: 4,
+                    recordIdSlot: 5,
+                    scanFieldNames: [ 'cases', 'countriesAndTerritories', 'deaths' ],
+                    scanFieldSlots: [ Long('1'), Long('2'), Long('3') ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      nReturned: Long('214'),
+      executionTimeMillisEstimate: Long('197')
+    },
+    {
+      '$project': {
+        _id: true,
+        total_cases: true,
+        total_deaths: true,
+        fatality_rate: {
+          '$cond': [
+            { '$eq': [ '$total_cases', { '$const': 0 } ] },
+            { '$const': 0 },
+            {
+              '$multiply': [
+                { '$divide': [ '$total_deaths', '$total_cases' ] },
+                { '$const': 100 }
+              ]
+            }
+          ]
+        }
+      },
+      nReturned: Long('214'),
+      executionTimeMillisEstimate: Long('197')
+    },
+    {
+      '$sort': { sortKey: { fatality_rate: -1 } },
+      totalDataSizeSortedBytesEstimate: Long('69356'),
+      usedDisk: false,
+      spills: Long('0'),
+      spilledDataStorageSize: Long('0'),
+      nReturned: Long('214'),
+      executionTimeMillisEstimate: Long('197')
+    }
+  ],
+  queryShapeHash: '00664990055A6B15359352C44EAFDD1A651CE34EE696F22E7BA2E06179F0391E',
+  serverInfo: {
+    host: 'cc36789598e0',
+    port: 27017,
+    version: '8.0.14',
+    gitVersion: 'bbdb887c2ac94424af0ee8fcaad39203bdf98671'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  command: {
+    aggregate: 'daily_stats',
+    pipeline: [
+      {
+        '$group': {
+          _id: '$countriesAndTerritories',
+          total_cases: { '$sum': '$cases' },
+          total_deaths: { '$sum': '$deaths' }
+        }
+      },
+      {
+        '$project': {
+          total_cases: 1,
+          total_deaths: 1,
+          fatality_rate: {
+            '$cond': [
+              { '$eq': [ '$total_cases', 0 ] },
+              0,
+              {
+                '$multiply': [
+                  { '$divide': [ '$total_deaths', '$total_cases' ] },
+                  100
+                ]
+              }
+            ]
+          }
+        }
+      },
+      { '$sort': { fatality_rate: -1 } }
+    ],
+    cursor: {},
+    '$db': 'covid_db'
+  },
+  ok: 1
+}
+
+~~~~~
+
+covid_db> db.daily_stats.aggregate([
+...   {
+...     $group: {
+...       _id: "$countriesAndTerritories",
+...       total_cases: { $sum: "$cases" },
+...       total_deaths: { $sum: "$deaths" }
+...     }
+...   },
+...   {
+...     $project: {
+...       total_cases: 1,
+...       total_deaths: 1,
+...       fatality_rate: {
+...         $cond: [
+...           { $eq: ["$total_cases", 0] },
+...           0,
+...           { $multiply: [ { $divide: ["$total_deaths", "$total_cases"] }, 100 ] }
+...         ]
+...       }
+...     }
+...   },
+...   {
+...     $sort: { fatality_rate: -1 }
+...   }
+... ])
+[
+  {
+    _id: 'Yemen',
+    total_cases: 2083,
+    total_deaths: 606,
+    fatality_rate: 29.092654824771962
+  },
+  {
+    _id: 'Mexico',
+    total_cases: 1250044,
+    total_deaths: 113953,
+    fatality_rate: 9.115919119646989
+  },
+  {
+    _id: 'Montserrat',
+    total_cases: 13,
+    total_deaths: 1,
+    fatality_rate: 7.6923076923076925
+  },
+  {
+    _id: 'Ecuador',
+    total_cases: 202110,
+    total_deaths: 13875,
+    fatality_rate: 6.8650734748404325
+  },
+  {
+    _id: 'Isle_of_Man',
+    total_cases: 370,
+    total_deaths: 25,
+    fatality_rate: 6.756756756756757
+  },
+  {
+    _id: 'Sudan',
+    total_cases: 21386,
+    total_deaths: 1347,
+    fatality_rate: 6.298513045917891
+  },
+  {
+    _id: 'Bolivia',
+    total_cases: 147150,
+    total_deaths: 9018,
+    fatality_rate: 6.128440366972477
+  },
+  {
+    _id: 'Chad',
+    total_cases: 1770,
+    total_deaths: 102,
+    fatality_rate: 5.762711864406779
+  },
+  {
+    _id: 'Egypt',
+    total_cases: 121575,
+    total_deaths: 6920,
+    fatality_rate: 5.691959695661115
+  },
+  {
+    _id: 'Syria',
+    total_cases: 9166,
+    total_deaths: 518,
+    fatality_rate: 5.651320096006982
+  },
+  {
+    _id: 'China',
+    total_cases: 92021,
+    total_deaths: 4739,
+    fatality_rate: 5.1499114332598
+  },
+  {
+    _id: 'Liberia',
+    total_cases: 1676,
+    total_deaths: 83,
+    fatality_rate: 4.952267303102626
+  },
+  {
+    _id: 'Iran',
+    total_cases: 1108269,
+    total_deaths: 52196,
+    fatality_rate: 4.709686908142338
+  },
+  {
+    _id: 'Guernsey',
+    total_cases: 289,
+    total_deaths: 13,
+    fatality_rate: 4.498269896193772
+  },
+  {
+    _id: 'Fiji',
+    total_cases: 46,
+    total_deaths: 2,
+    fatality_rate: 4.3478260869565215
+  },
+  {
+    _id: 'United_Republic_of_Tanzania',
+    total_cases: 509,
+    total_deaths: 21,
+    fatality_rate: 4.12573673870334
+  },
+  {
+    _id: 'Afghanistan',
+    total_cases: 49273,
+    total_deaths: 1971,
+    fatality_rate: 4.00016236072494
+  },
+  {
+    _id: 'Peru',
+    total_cases: 984973,
+    total_deaths: 36677,
+    fatality_rate: 3.7236553692334717
+  },
+  {
+    _id: 'Niger',
+    total_cases: 2258,
+    total_deaths: 80,
+    fatality_rate: 3.54295837023915
+  },
+  {
+    _id: 'Italy',
+    total_cases: 1843712,
+    total_deaths: 64520,
+    fatality_rate: 3.4994619550124964
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Tunisia',
+    total_cases: 111361,
+    total_deaths: 3894,
+    fatality_rate: 3.4967358410933813
+  },
+  {
+    _id: 'United_Kingdom',
+    total_cases: 1849403,
+    total_deaths: 64170,
+    fatality_rate: 3.4697683522736797
+  },
+  {
+    _id: 'Guatemala',
+    total_cases: 129282,
+    total_deaths: 4423,
+    fatality_rate: 3.421203261088164
+  },
+  {
+    _id: 'Mali',
+    total_cases: 5814,
+    total_deaths: 194,
+    fatality_rate: 3.3367733058135536
+  },
+  {
+    _id: 'Bosnia_and_Herzegovina',
+    total_cases: 101117,
+    total_deaths: 3336,
+    fatality_rate: 3.29914851113067
+  },
+  {
+    _id: 'Gambia',
+    total_cases: 3782,
+    total_deaths: 123,
+    fatality_rate: 3.252247488101533
+  },
+  {
+    _id: 'Australia',
+    total_cases: 28031,
+    total_deaths: 908,
+    fatality_rate: 3.2392708073204663
+  },
+  {
+    _id: 'Bulgaria',
+    total_cases: 179449,
+    total_deaths: 5688,
+    fatality_rate: 3.169702812498259
+  },
+  {
+    _id: 'Malawi',
+    total_cases: 6066,
+    total_deaths: 187,
+    fatality_rate: 3.082756346851302
+  },
+  {
+    _id: 'Sierra_Leone',
+    total_cases: 2440,
+    total_deaths: 75,
+    fatality_rate: 3.0737704918032787
+  },
+  {
+    _id: 'Indonesia',
+    total_cases: 617820,
+    total_deaths: 18819,
+    fatality_rate: 3.0460328250946875
+  },
+  {
+    _id: 'Belgium',
+    total_cases: 608001,
+    total_deaths: 17951,
+    fatality_rate: 2.952462249239722
+  },
+  {
+    _id: 'Canada',
+    total_cases: 460743,
+    total_deaths: 13431,
+    fatality_rate: 2.915074130263509
+  },
+  {
+    _id: 'Greece',
+    total_cases: 124534,
+    total_deaths: 3625,
+    fatality_rate: 2.910851654969727
+  },
+  {
+    _id: 'North_Macedonia',
+    total_cases: 73638,
+    total_deaths: 2121,
+    fatality_rate: 2.8803063635622914
+  },
+  {
+    _id: 'El_Salvador',
+    total_cases: 41880,
+    total_deaths: 1205,
+    fatality_rate: 2.877268385864374
+  },
+  {
+    _id: 'Algeria',
+    total_cases: 92102,
+    total_deaths: 2596,
+    fatality_rate: 2.8186141451868583
+  },
+  {
+    _id: 'Ireland',
+    total_cases: 76185,
+    total_deaths: 2124,
+    fatality_rate: 2.787950383933845
+  },
+  {
+    _id: 'Chile',
+    total_cases: 571919,
+    total_deaths: 15886,
+    fatality_rate: 2.7776660680970555
+  },
+  {
+    _id: 'Spain',
+    total_cases: 1730575,
+    total_deaths: 47624,
+    fatality_rate: 2.7519177152102623
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Nicaragua',
+    total_cases: 5887,
+    total_deaths: 162,
+    fatality_rate: 2.7518260574146423
+  },
+  {
+    _id: 'Colombia',
+    total_cases: 1425774,
+    total_deaths: 39053,
+    fatality_rate: 2.7390736540293203
+  },
+  {
+    _id: 'Zimbabwe',
+    total_cases: 11246,
+    total_deaths: 307,
+    fatality_rate: 2.729859505601992
+  },
+  {
+    _id: 'Argentina',
+    total_cases: 1498160,
+    total_deaths: 40766,
+    fatality_rate: 2.721071180648262
+  },
+  {
+    _id: 'South_Africa',
+    total_cases: 860964,
+    total_deaths: 23276,
+    fatality_rate: 2.7034812140809605
+  },
+  {
+    _id: 'Antigua_and_Barbuda',
+    total_cases: 148,
+    total_deaths: 4,
+    fatality_rate: 2.7027027027027026
+  },
+  {
+    _id: 'Somalia',
+    total_cases: 4579,
+    total_deaths: 121,
+    fatality_rate: 2.642498362087792
+  },
+  {
+    _id: 'Brazil',
+    total_cases: 6901952,
+    total_deaths: 181402,
+    fatality_rate: 2.628270958708493
+  },
+  {
+    _id: 'San_Marino',
+    total_cases: 1947,
+    total_deaths: 51,
+    fatality_rate: 2.6194144838212634
+  },
+  {
+    _id: 'Guyana',
+    total_cases: 5920,
+    total_deaths: 155,
+    fatality_rate: 2.6182432432432434
+  },
+  {
+    _id: 'Honduras',
+    total_cases: 114359,
+    total_deaths: 2975,
+    fatality_rate: 2.6014568158168574
+  },
+  {
+    _id: 'Kosovo',
+    total_cases: 46580,
+    total_deaths: 1198,
+    fatality_rate: 2.5719192786603693
+  },
+  {
+    _id: 'Hungary',
+    total_cases: 283870,
+    total_deaths: 7130,
+    fatality_rate: 2.5117131081128683
+  },
+  {
+    _id: 'Vietnam',
+    total_cases: 1397,
+    total_deaths: 35,
+    fatality_rate: 2.505368647100931
+  },
+  {
+    _id: 'Haiti',
+    total_cases: 9565,
+    total_deaths: 234,
+    fatality_rate: 2.4464192368008364
+  },
+  {
+    _id: 'Democratic_Republic_of_the_Congo',
+    total_cases: 14512,
+    total_deaths: 355,
+    fatality_rate: 2.4462513781697908
+  },
+  {
+    _id: 'France',
+    total_cases: 2376852,
+    total_deaths: 57911,
+    fatality_rate: 2.4364579704584046
+  },
+  {
+    _id: 'Romania',
+    total_cases: 556335,
+    total_deaths: 13385,
+    fatality_rate: 2.4059244879434156
+  },
+  {
+    _id: 'Barbados',
+    total_cases: 292,
+    total_deaths: 7,
+    fatality_rate: 2.3972602739726026
+  },
+  {
+    _id: 'Sweden',
+    total_cases: 320098,
+    total_deaths: 7514,
+    fatality_rate: 2.347406106879768
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Jamaica',
+    total_cases: 11710,
+    total_deaths: 273,
+    fatality_rate: 2.33134073441503
+  },
+  {
+    _id: 'Angola',
+    total_cases: 16188,
+    total_deaths: 371,
+    fatality_rate: 2.291821102050902
+  },
+  {
+    _id: 'Iraq',
+    total_cases: 574634,
+    total_deaths: 12579,
+    fatality_rate: 2.189045548992924
+  },
+  {
+    _id: 'Suriname',
+    total_cases: 5353,
+    total_deaths: 117,
+    fatality_rate: 2.1856902671399214
+  },
+  {
+    _id: 'Bahamas',
+    total_cases: 7674,
+    total_deaths: 163,
+    fatality_rate: 2.1240552514985667
+  },
+  {
+    _id: 'Sint_Maarten',
+    total_cases: 1232,
+    total_deaths: 26,
+    fatality_rate: 2.1103896103896105
+  },
+  {
+    _id: 'Belize',
+    total_cases: 9295,
+    total_deaths: 195,
+    fatality_rate: 2.097902097902098
+  },
+  {
+    _id: 'Myanmar',
+    total_cases: 108342,
+    total_deaths: 2268,
+    fatality_rate: 2.093370991859113
+  },
+  {
+    _id: 'Bermuda',
+    total_cases: 431,
+    total_deaths: 9,
+    fatality_rate: 2.088167053364269
+  },
+  {
+    _id: 'Paraguay',
+    total_cases: 93582,
+    total_deaths: 1953,
+    fatality_rate: 2.0869397961146374
+  },
+  {
+    _id: 'Albania',
+    total_cases: 48530,
+    total_deaths: 1003,
+    fatality_rate: 2.066762827117247
+  },
+  {
+    _id: 'Mauritania',
+    total_cases: 10780,
+    total_deaths: 222,
+    fatality_rate: 2.0593692022263452
+  },
+  {
+    _id: 'Senegal',
+    total_cases: 17075,
+    total_deaths: 349,
+    fatality_rate: 2.0439238653001466
+  },
+  {
+    _id: 'Moldova',
+    total_cases: 126518,
+    total_deaths: 2572,
+    fatality_rate: 2.032912312872477
+  },
+  {
+    _id: 'Togo',
+    total_cases: 3251,
+    total_deaths: 66,
+    fatality_rate: 2.030144570901261
+  },
+  {
+    _id: 'Poland',
+    total_cases: 1135676,
+    total_deaths: 22864,
+    fatality_rate: 2.013250257996119
+  },
+  {
+    _id: 'Zambia',
+    total_cases: 18274,
+    total_deaths: 367,
+    fatality_rate: 2.008317828608953
+  },
+  {
+    _id: 'Pakistan',
+    total_cases: 440787,
+    total_deaths: 8832,
+    fatality_rate: 2.003688856522538
+  },
+  {
+    _id: 'Brunei_Darussalam',
+    total_cases: 152,
+    total_deaths: 3,
+    fatality_rate: 1.9736842105263157
+  },
+  {
+    _id: 'Lesotho',
+    total_cases: 2250,
+    total_deaths: 44,
+    fatality_rate: 1.9555555555555555
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Philippines',
+    total_cases: 449400,
+    total_deaths: 8733,
+    fatality_rate: 1.9432576769025367
+  },
+  {
+    _id: 'Mauritius',
+    total_cases: 515,
+    total_deaths: 10,
+    fatality_rate: 1.9417475728155338
+  },
+  {
+    _id: 'South_Sudan',
+    total_cases: 3206,
+    total_deaths: 62,
+    fatality_rate: 1.9338739862757333
+  },
+  {
+    _id: 'Eswatini',
+    total_cases: 6768,
+    total_deaths: 127,
+    fatality_rate: 1.8764775413711583
+  },
+  {
+    _id: 'United_States_of_America',
+    total_cases: 16256754,
+    total_deaths: 299177,
+    fatality_rate: 1.840324335350095
+  },
+  {
+    _id: 'Guinea_Bissau',
+    total_cases: 2444,
+    total_deaths: 44,
+    fatality_rate: 1.800327332242226
+  },
+  {
+    _id: 'Jersey',
+    total_cases: 1779,
+    total_deaths: 32,
+    fatality_rate: 1.7987633501967397
+  },
+  {
+    _id: 'Trinidad_and_Tobago',
+    total_cases: 6879,
+    total_deaths: 122,
+    fatality_rate: 1.7735135920918739
+  },
+  {
+    _id: 'Northern_Mariana_Islands',
+    total_cases: 113,
+    total_deaths: 2,
+    fatality_rate: 1.7699115044247788
+  },
+  {
+    _id: 'Russia',
+    total_cases: 2653928,
+    total_deaths: 46941,
+    fatality_rate: 1.7687367554809323
+  },
+  {
+    _id: 'Cameroon',
+    total_cases: 25143,
+    total_deaths: 443,
+    fatality_rate: 1.7619218072624585
+  },
+  {
+    _id: 'Burkina_Faso',
+    total_cases: 4030,
+    total_deaths: 71,
+    fatality_rate: 1.7617866004962779
+  },
+  {
+    _id: 'Panama',
+    total_cases: 193007,
+    total_deaths: 3356,
+    fatality_rate: 1.7387970384493827
+  },
+  {
+    _id: 'Bonaire, Saint Eustatius and Saba',
+    total_cases: 173,
+    total_deaths: 3,
+    fatality_rate: 1.7341040462427744
+  },
+  {
+    _id: 'Kenya',
+    total_cases: 91892,
+    total_deaths: 1587,
+    fatality_rate: 1.7270273799677882
+  },
+  {
+    _id: 'Ukraine',
+    total_cases: 900666,
+    total_deaths: 15247,
+    fatality_rate: 1.6928583958981465
+  },
+  {
+    _id: 'Kyrgyzstan',
+    total_cases: 77674,
+    total_deaths: 1312,
+    fatality_rate: 1.6891108994000568
+  },
+  {
+    _id: 'Sao_Tome_and_Principe',
+    total_cases: 1009,
+    total_deaths: 17,
+    fatality_rate: 1.6848364717542121
+  },
+  {
+    _id: 'Armenia',
+    total_cases: 148682,
+    total_deaths: 2503,
+    fatality_rate: 1.683458656730472
+  },
+  {
+    _id: 'Saudi_Arabia',
+    total_cases: 359888,
+    total_deaths: 6048,
+    fatality_rate: 1.6805228293246786
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Guam',
+    total_cases: 7106,
+    total_deaths: 118,
+    fatality_rate: 1.6605685336335492
+  },
+  {
+    _id: 'Morocco',
+    total_cases: 399609,
+    total_deaths: 6624,
+    fatality_rate: 1.6576203238665796
+  },
+  {
+    _id: 'Czechia',
+    total_cases: 581079,
+    total_deaths: 9609,
+    fatality_rate: 1.6536477828315945
+  },
+  {
+    _id: 'Germany',
+    total_cases: 1337078,
+    total_deaths: 21975,
+    fatality_rate: 1.6435092043994441
+  },
+  {
+    _id: 'Equatorial_Guinea',
+    total_cases: 5185,
+    total_deaths: 85,
+    fatality_rate: 1.639344262295082
+  },
+  {
+    _id: 'Netherlands',
+    total_cases: 612746,
+    total_deaths: 10034,
+    fatality_rate: 1.6375463895317146
+  },
+  {
+    _id: 'Congo',
+    total_cases: 6049,
+    total_deaths: 99,
+    fatality_rate: 1.6366341544056868
+  },
+  {
+    _id: 'Nigeria',
+    total_cases: 73175,
+    total_deaths: 1197,
+    fatality_rate: 1.6358045780662793
+  },
+  {
+    _id: 'Turkey',
+    total_cases: 995471,
+    total_deaths: 16199,
+    fatality_rate: 1.6272699054015638
+  },
+  {
+    _id: 'Portugal',
+    total_cases: 348744,
+    total_deaths: 5559,
+    fatality_rate: 1.5940059183813915
+  },
+  {
+    _id: 'Ethiopia',
+    total_cases: 116769,
+    total_deaths: 1806,
+    fatality_rate: 1.5466433728129898
+  },
+  {
+    _id: 'Dominican_Republic',
+    total_cases: 154692,
+    total_deaths: 2361,
+    fatality_rate: 1.5262586300519743
+  },
+  {
+    _id: 'Slovenia',
+    total_cases: 96314,
+    total_deaths: 1459,
+    fatality_rate: 1.5148368876798803
+  },
+  {
+    _id: 'Croatia',
+    total_cases: 175886,
+    total_deaths: 2640,
+    fatality_rate: 1.5009722206429166
+  },
+  {
+    _id: 'Malta',
+    total_cases: 11101,
+    total_deaths: 166,
+    fatality_rate: 1.4953607783082605
+  },
+  {
+    _id: 'Finland',
+    total_cases: 30810,
+    total_deaths: 453,
+    fatality_rate: 1.4703018500486855
+  },
+  {
+    _id: 'Madagascar',
+    total_cases: 17638,
+    total_deaths: 258,
+    fatality_rate: 1.4627508787844425
+  },
+  {
+    _id: 'Saint_Lucia',
+    total_cases: 275,
+    total_deaths: 4,
+    fatality_rate: 1.4545454545454546
+  },
+  {
+    _id: 'Cuba',
+    total_cases: 9423,
+    total_deaths: 137,
+    fatality_rate: 1.4538894195054652
+  },
+  {
+    _id: 'India',
+    total_cases: 9884100,
+    total_deaths: 143355,
+    fatality_rate: 1.450359668558594
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Switzerland',
+    total_cases: 372329,
+    total_deaths: 5378,
+    fatality_rate: 1.4444214659615555
+  },
+  {
+    _id: 'Japan',
+    total_cases: 179653,
+    total_deaths: 2585,
+    fatality_rate: 1.4388849615647943
+  },
+  {
+    _id: 'Bangladesh',
+    total_cases: 490533,
+    total_deaths: 7052,
+    fatality_rate: 1.4376198950937042
+  },
+  {
+    _id: 'New_Zealand',
+    total_cases: 1740,
+    total_deaths: 25,
+    fatality_rate: 1.4367816091954022
+  },
+  {
+    _id: 'Libya',
+    total_cases: 90779,
+    total_deaths: 1299,
+    fatality_rate: 1.4309476861388648
+  },
+  {
+    _id: 'Benin',
+    total_cases: 3090,
+    total_deaths: 44,
+    fatality_rate: 1.423948220064725
+  },
+  {
+    _id: 'Thailand',
+    total_cases: 4237,
+    total_deaths: 60,
+    fatality_rate: 1.4160962945480293
+  },
+  {
+    _id: 'Montenegro',
+    total_cases: 41426,
+    total_deaths: 582,
+    fatality_rate: 1.4049147878144161
+  },
+  {
+    _id: 'Austria',
+    total_cases: 320036,
+    total_deaths: 4400,
+    fatality_rate: 1.3748453299003862
+  },
+  {
+    _id: 'Kazakhstan',
+    total_cases: 186277,
+    total_deaths: 2552,
+    fatality_rate: 1.370002737858136
+  },
+  {
+    _id: 'Latvia',
+    total_cases: 25675,
+    total_deaths: 349,
+    fatality_rate: 1.3592989289191821
+  },
+  {
+    _id: 'South_Korea',
+    total_cases: 43484,
+    total_deaths: 587,
+    fatality_rate: 1.3499218103210375
+  },
+  {
+    _id: 'British_Virgin_Islands',
+    total_cases: 76,
+    total_deaths: 1,
+    fatality_rate: 1.3157894736842104
+  },
+  {
+    _id: 'Jordan',
+    total_cases: 259614,
+    total_deaths: 3365,
+    fatality_rate: 1.29615506097514
+  },
+  {
+    _id: 'Central_African_Republic',
+    total_cases: 4936,
+    total_deaths: 63,
+    fatality_rate: 1.2763371150729337
+  },
+  {
+    _id: 'United_States_Virgin_Islands',
+    total_cases: 1807,
+    total_deaths: 23,
+    fatality_rate: 1.2728278915329274
+  },
+  {
+    _id: 'Costa_Rica',
+    total_cases: 150947,
+    total_deaths: 1895,
+    fatality_rate: 1.2554075271452894
+  },
+  {
+    _id: 'Liechtenstein',
+    total_cases: 1514,
+    total_deaths: 18,
+    fatality_rate: 1.1889035667107
+  },
+  {
+    _id: 'Puerto_Rico',
+    total_cases: 107158,
+    total_deaths: 1272,
+    fatality_rate: 1.1870322327777674
+  },
+  {
+    _id: 'Oman',
+    total_cases: 126240,
+    total_deaths: 1471,
+    fatality_rate: 1.1652408111533588
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Comoros',
+    total_cases: 628,
+    total_deaths: 7,
+    fatality_rate: 1.1146496815286624
+  },
+  {
+    _id: 'Papua_New_Guinea',
+    total_cases: 725,
+    total_deaths: 8,
+    fatality_rate: 1.103448275862069
+  },
+  {
+    _id: 'Azerbaijan',
+    total_cases: 175874,
+    total_deaths: 1922,
+    fatality_rate: 1.0928278199165313
+  },
+  {
+    _id: 'Andorra',
+    total_cases: 7338,
+    total_deaths: 79,
+    fatality_rate: 1.076587626056146
+  },
+  {
+    _id: 'Djibouti',
+    total_cases: 5728,
+    total_deaths: 61,
+    fatality_rate: 1.0649441340782122
+  },
+  {
+    _id: 'Cases_on_an_international_conveyance_Japan',
+    total_cases: 696,
+    total_deaths: 7,
+    fatality_rate: 1.0057471264367817
+  },
+  {
+    _id: 'Cape_Verde',
+    total_cases: 11357,
+    total_deaths: 110,
+    fatality_rate: 0.9685656423351237
+  },
+  {
+    _id: 'Namibia',
+    total_cases: 16536,
+    total_deaths: 160,
+    fatality_rate: 0.9675858732462507
+  },
+  {
+    _id: 'Norway',
+    total_cases: 40022,
+    total_deaths: 387,
+    fatality_rate: 0.9669681675078706
+  },
+  {
+    _id: 'Georgia',
+    total_cases: 191063,
+    total_deaths: 1839,
+    fatality_rate: 0.9625097480935608
+  },
+  {
+    _id: 'Luxembourg',
+    total_cases: 41272,
+    total_deaths: 396,
+    fatality_rate: 0.9594882729211088
+  },
+  {
+    _id: 'Uruguay',
+    total_cases: 9708,
+    total_deaths: 92,
+    fatality_rate: 0.9476720230737536
+  },
+  {
+    _id: 'Taiwan',
+    total_cases: 740,
+    total_deaths: 7,
+    fatality_rate: 0.945945945945946
+  },
+  {
+    _id: 'Aruba',
+    total_cases: 5049,
+    total_deaths: 46,
+    fatality_rate: 0.9110714993067934
+  },
+  {
+    _id: 'Venezuela',
+    total_cases: 107177,
+    total_deaths: 949,
+    fatality_rate: 0.8854511695606334
+  },
+  {
+    _id: 'Slovakia',
+    total_cases: 132984,
+    total_deaths: 1175,
+    fatality_rate: 0.8835649401431752
+  },
+  {
+    _id: 'Serbia',
+    total_cases: 266432,
+    total_deaths: 2331,
+    fatality_rate: 0.8748949075186163
+  },
+  {
+    _id: 'Lithuania',
+    total_cases: 95021,
+    total_deaths: 825,
+    fatality_rate: 0.8682291282979551
+  },
+  {
+    _id: 'Palestine',
+    total_cases: 124657,
+    total_deaths: 1079,
+    fatality_rate: 0.8655751381791637
+  },
+  {
+    _id: 'Denmark',
+    total_cases: 109758,
+    total_deaths: 941,
+    fatality_rate: 0.8573406949835092
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Rwanda',
+    total_cases: 6659,
+    total_deaths: 56,
+    fatality_rate: 0.8409671121790058
+  },
+  {
+    _id: 'Israel',
+    total_cases: 357859,
+    total_deaths: 2999,
+    fatality_rate: 0.8380395630681359
+  },
+  {
+    _id: 'Mozambique',
+    total_cases: 16954,
+    total_deaths: 142,
+    fatality_rate: 0.8375604577090952
+  },
+  {
+    _id: 'Estonia',
+    total_cases: 18055,
+    total_deaths: 149,
+    fatality_rate: 0.8252561617280533
+  },
+  {
+    _id: 'Lebanon',
+    total_cases: 146520,
+    total_deaths: 1200,
+    fatality_rate: 0.819000819000819
+  },
+  {
+    _id: 'Uzbekistan',
+    total_cases: 75094,
+    total_deaths: 612,
+    fatality_rate: 0.8149785602045436
+  },
+  {
+    _id: 'Uganda',
+    total_cases: 27532,
+    total_deaths: 221,
+    fatality_rate: 0.802702310039227
+  },
+  {
+    _id: 'Belarus',
+    total_cases: 160295,
+    total_deaths: 1263,
+    fatality_rate: 0.7879222683177891
+  },
+  {
+    _id: 'Turks_and_Caicos_islands',
+    total_cases: 769,
+    total_deaths: 6,
+    fatality_rate: 0.7802340702210664
+  },
+  {
+    _id: 'Tajikistan',
+    total_cases: 12704,
+    total_deaths: 88,
+    fatality_rate: 0.6926952141057935
+  },
+  {
+    _id: 'Nepal',
+    total_cases: 248423,
+    total_deaths: 1698,
+    fatality_rate: 0.6835115911167646
+  },
+  {
+    _id: 'Gabon',
+    total_cases: 9330,
+    total_deaths: 63,
+    fatality_rate: 0.67524115755627
+  },
+  {
+    _id: 'Cayman_Islands',
+    total_cases: 298,
+    total_deaths: 2,
+    fatality_rate: 0.6711409395973155
+  },
+  {
+    _id: 'Kuwait',
+    total_cases: 146218,
+    total_deaths: 911,
+    fatality_rate: 0.6230423066927464
+  },
+  {
+    _id: 'Ghana',
+    total_cases: 53014,
+    total_deaths: 327,
+    fatality_rate: 0.6168181989663107
+  },
+  {
+    _id: 'Cote_dIvoire',
+    total_cases: 21680,
+    total_deaths: 133,
+    fatality_rate: 0.6134686346863469
+  },
+  {
+    _id: 'Guinea',
+    total_cases: 13420,
+    total_deaths: 79,
+    fatality_rate: 0.5886736214605067
+  },
+  {
+    _id: 'French_Polynesia',
+    total_cases: 15618,
+    total_deaths: 91,
+    fatality_rate: 0.5826610321423998
+  },
+  {
+    _id: 'Cyprus',
+    total_cases: 15101,
+    total_deaths: 78,
+    fatality_rate: 0.5165220846301569
+  },
+  {
+    _id: 'Iceland',
+    total_cases: 5557,
+    total_deaths: 28,
+    fatality_rate: 0.5038689940615441
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  {
+    _id: 'Malaysia',
+    total_cases: 83475,
+    total_deaths: 415,
+    fatality_rate: 0.4971548367774783
+  },
+  {
+    _id: 'Gibraltar',
+    total_cases: 1075,
+    total_deaths: 5,
+    fatality_rate: 0.46511627906976744
+  },
+  {
+    _id: 'Sri_Lanka',
+    total_cases: 32790,
+    total_deaths: 152,
+    fatality_rate: 0.4635559621835926
+  },
+  {
+    _id: 'Bahrain',
+    total_cases: 89143,
+    total_deaths: 348,
+    fatality_rate: 0.39038398976924715
+  },
+  {
+    _id: 'Maldives',
+    total_cases: 13368,
+    total_deaths: 48,
+    fatality_rate: 0.3590664272890485
+  },
+  {
+    _id: 'United_Arab_Emirates',
+    total_cases: 184949,
+    total_deaths: 617,
+    fatality_rate: 0.3336054804297401
+  },
+  {
+    _id: 'Cura├ºao',
+    total_cases: 3624,
+    total_deaths: 11,
+    fatality_rate: 0.30353200883002207
+  },
+  {
+    _id: 'Monaco',
+    total_cases: 668,
+    total_deaths: 2,
+    fatality_rate: 0.29940119760479045
+  },
+  {
+    _id: 'Botswana',
+    total_cases: 12501,
+    total_deaths: 37,
+    fatality_rate: 0.29597632189424844
+  },
+  {
+    _id: 'Qatar',
+    total_cases: 140961,
+    total_deaths: 240,
+    fatality_rate: 0.17025985910996658
+  },
+  {
+    _id: 'Burundi',
+    total_cases: 729,
+    total_deaths: 1,
+    fatality_rate: 0.1371742112482853
+  },
+  {
+    _id: 'Western_Sahara',
+    total_cases: 766,
+    total_deaths: 1,
+    fatality_rate: 0.13054830287206268
+  },
+  {
+    _id: 'Singapore',
+    total_cases: 58320,
+    total_deaths: 29,
+    fatality_rate: 0.04972565157750343
+  },
+  {
+    _id: 'Saint_Vincent_and_the_Grenadines',
+    total_cases: 98,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Solomon_Islands',
+    total_cases: 17,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Wallis_and_Futuna',
+    total_cases: 3,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  { _id: 'Laos', total_cases: 41, total_deaths: 0, fatality_rate: 0 },
+  {
+    _id: 'Mongolia',
+    total_cases: 912,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Cambodia',
+    total_cases: 359,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Falkland_Islands_(Malvinas)',
+    total_cases: 19,
+    total_deaths: 0,
+    fatality_rate: 0
+  }
+]
+Type "it" for more
+covid_db> it
+[
+  { _id: 'Vanuatu', total_cases: 1, total_deaths: 0, fatality_rate: 0 },
+  {
+    _id: 'Faroe_Islands',
+    total_cases: 528,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Holy_See',
+    total_cases: 26,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Eritrea',
+    total_cases: 711,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Anguilla',
+    total_cases: 10,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Greenland',
+    total_cases: 19,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Marshall_Islands',
+    total_cases: 4,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Saint_Kitts_and_Nevis',
+    total_cases: 27,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Timor_Leste',
+    total_cases: 31,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Dominica',
+    total_cases: 87,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Seychelles',
+    total_cases: 187,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Grenada',
+    total_cases: 69,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'Bhutan',
+    total_cases: 438,
+    total_deaths: 0,
+    fatality_rate: 0
+  },
+  {
+    _id: 'New_Caledonia',
+    total_cases: 36,
+    total_deaths: 0,
+    fatality_rate: 0
+  }
+]
